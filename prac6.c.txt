@@ -1,0 +1,116 @@
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+#include <unistd.h>
+#include <fcntl.h>
+#include <sys/stat.h>
+
+int main()
+{
+    mkfifo("fifo1",0666);
+    mkfifo("fifo2",0666);
+
+    int fd = open("fifo1",O_RDONLY);
+
+    FILE *fp = fopen("result.txt","w");
+
+    char buf[1000];
+    int ch=0, words=0, lines=0;
+    int inword=0;
+    int n;
+
+    while((n=read(fd,buf,sizeof(buf)))>0)
+    {
+        for(int i=0;i<n;i++)
+        {
+            if(buf[i]=='#')
+                goto done;
+
+            fputc(buf[i],fp);
+            ch++;
+
+            if(buf[i]=='\n')
+                lines++;
+
+            if(buf[i]==' ' || buf[i]=='\n' || buf[i]=='\t')
+                inword=0;
+            else if(!inword)
+            {
+                words++;
+                inword=1;
+            }
+        }
+    }
+
+done:
+    fclose(fp);
+    close(fd);
+
+    if(ch>0 && lines==0)
+        lines=1;
+
+    fp=fopen("result.txt","a");
+    fprintf(fp,"\nCharacters: %d\nWords: %d\nLines: %d\n",
+            ch,words,lines);
+    fclose(fp);
+
+    fd=open("fifo2",O_WRONLY);
+    fp=fopen("result.txt","r");
+
+    while((n=fread(buf,1,sizeof(buf),fp))>0)
+        write(fd,buf,n);
+
+    fclose(fp);
+    close(fd);
+
+    return 0;
+}
+
+
+2nd - 
+#include <stdio.h>
+#include <string.h>
+#include <unistd.h>
+#include <fcntl.h>
+
+int main()
+{
+    char str[1000];
+
+    int fd=open("fifo1",O_WRONLY);
+
+    printf("Enter sentences (# to finish):\n");
+
+    while(1)
+    {
+        fgets(str,sizeof(str),stdin);
+        write(fd,str,strlen(str));
+
+        if(strchr(str,'#')!=NULL)
+            break;
+    }
+
+    close(fd);
+
+    fd=open("fifo2",O_RDONLY);
+
+    printf("\nResult from receiver:\n");
+
+    int n;
+    char buf[1000];
+
+    while((n=read(fd,buf,sizeof(buf)))>0)
+        write(1,buf,n);
+
+    close(fd);
+
+    return 0;
+}
+
+
+then 
+gcc receiver.c -o receiver
+gcc sender.c -o sender
+
+terminal 1 ./receiver
+terminal 2 ./sender

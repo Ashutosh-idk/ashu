@@ -1,0 +1,155 @@
+#include <stdio.h>
+#include <stdlib.h>
+#include <limits.h>
+
+void sstf(int a[], int n, int head)
+{
+    int visited[100]={0}, total=0;
+
+    printf("\nSSTF: %d",head);
+
+    for(int k=0;k<n;k++)
+    {
+        int min=INT_MAX, pos=-1;
+
+        for(int i=0;i<n;i++)
+        {
+            if(!visited[i] && abs(a[i]-head)<min)
+            {
+                min=abs(a[i]-head);
+                pos=i;
+            }
+        }
+
+        visited[pos]=1;
+        total+=min;
+        head=a[pos];
+
+        printf(" -> %d",head);
+    }
+
+    printf("\nTotal Seek Movement: %d\n",total);
+}
+
+void scan(int a[], int n, int head, int max)
+{
+    int b[100],total=0;
+
+    for(int i=0;i<n;i++)
+        b[i]=a[i];
+
+    for(int i=0;i<n;i++)
+        for(int j=i+1;j<n;j++)
+            if(b[i]>b[j])
+            {
+                int t=b[i];
+                b[i]=b[j];
+                b[j]=t;
+            }
+
+    printf("\nSCAN: %d",head);
+
+    for(int i=0;i<n;i++)
+        if(b[i]>=head)
+        {
+            total+=abs(b[i]-head);
+            head=b[i];
+            printf(" -> %d",head);
+        }
+
+    total+=abs(max-head);
+    head=max;
+    printf(" -> %d",head);
+
+    for(int i=n-1;i>=0;i--)
+        if(b[i]<head)
+        {
+            total+=abs(b[i]-head);
+            head=b[i];
+            printf(" -> %d",head);
+        }
+
+    printf("\nTotal Seek Movement: %d\n",total);
+}
+
+void clook(int a[], int n, int head)
+{
+    int b[100],total=0;
+
+    for(int i=0;i<n;i++)
+        b[i]=a[i];
+
+    for(int i=0;i<n;i++)
+        for(int j=i+1;j<n;j++)
+            if(b[i]>b[j])
+            {
+                int t=b[i];
+                b[i]=b[j];
+                b[j]=t;
+            }
+
+    printf("\nC-LOOK: %d",head);
+
+    int first=-1,last=-1;
+
+    for(int i=0;i<n;i++)
+        if(b[i]>=head)
+        {
+            total+=abs(b[i]-head);
+            head=b[i];
+            printf(" -> %d",head);
+        }
+
+    for(int i=0;i<n;i++)
+        if(b[i]<head)
+        {
+            if(first==-1) first=i;
+            last=i;
+        }
+
+    if(first!=-1)
+    {
+        total+=abs(head-b[first]);
+        head=b[first];
+
+        printf(" -> %d",head);
+
+        for(int i=first+1;i<=last;i++)
+        {
+            total+=abs(head-b[i]);
+            head=b[i];
+            printf(" -> %d",head);
+        }
+    }
+
+    printf("\nTotal Seek Movement: %d\n",total);
+}
+
+int main()
+{
+    int n,a[100],head,max;
+
+    printf("Enter number of requests: ");
+    scanf("%d",&n);
+
+    printf("Enter request queue: ");
+    for(int i=0;i<n;i++)
+        scanf("%d",&a[i]);
+
+    printf("Enter initial head position: ");
+    scanf("%d",&head);
+
+    printf("Enter maximum cylinder: ");
+    scanf("%d",&max);
+
+    sstf(a,n,head);
+    scan(a,n,head,max);
+    clook(a,n,head);
+
+    return 0;
+}
+ input - 
+8
+98 183 37 122 14 124 65 67
+53
+199
