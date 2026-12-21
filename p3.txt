@@ -1,0 +1,61 @@
+import heapq
+
+# Graph
+graph = {
+    'A': [('B', 1), ('C', 4)],
+    'B': [('D', 2), ('E', 5)],
+    'C': [('F', 3)],
+    'D': [('F', 2)],
+    'E': [('F', 1)],
+    'F': []
+}
+
+# Heuristic values
+h = {
+    'A': 5,
+    'B': 4,
+    'C': 3,
+    'D': 2,
+    'E': 1,
+    'F': 0
+}
+
+def search(start, goal, astar=False):
+
+    pq = [(h[start], 0, start, [start])]
+    visited = set()
+
+    while pq:
+        priority, cost, node, path = heapq.heappop(pq)
+
+        if node == goal:
+            return path, cost
+
+        if node in visited:
+            continue
+
+        visited.add(node)
+
+        for neighbour, weight in graph[node]:
+
+            if neighbour not in visited:
+                new_cost = cost + weight
+
+                if astar:
+                    new_priority = new_cost + h[neighbour]
+                else:
+                    new_priority = h[neighbour]
+
+                heapq.heappush(
+                    pq,
+                    (new_priority, new_cost, neighbour,
+                     path + [neighbour])
+                )
+
+# Greedy Best First Search
+print("Greedy Best First Search:")
+print(search('A', 'F'))
+
+# A* Search
+print("\nA* Search:")
+print(search('A', 'F', True))

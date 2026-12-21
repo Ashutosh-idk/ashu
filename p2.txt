@@ -1,0 +1,79 @@
+from collections import deque
+import time
+
+# Graph
+graph = {
+    'A': ['B', 'C'],
+    'B': ['D', 'E'],
+    'C': ['F'],
+    'D': [],
+    'E': ['F'],
+    'F': []
+}
+
+# BFS
+def bfs(start, goal):
+    queue = deque([[start]])
+    visited = set()
+    explored = 0
+
+    while queue:
+        path = queue.popleft()
+        node = path[-1]
+
+        if node in visited:
+            continue
+
+        visited.add(node)
+        explored += 1
+
+        if node == goal:
+            return path, explored
+
+        for neighbour in graph[node]:
+            if neighbour not in visited:
+                queue.append(path + [neighbour])
+
+# DFS
+def dfs(start, goal):
+    stack = [[start]]
+    visited = set()
+    explored = 0
+
+    while stack:
+        path = stack.pop()
+        node = path[-1]
+
+        if node in visited:
+            continue
+
+        visited.add(node)
+        explored += 1
+
+        if node == goal:
+            return path, explored
+
+        for neighbour in reversed(graph[node]):
+            if neighbour not in visited:
+                stack.append(path + [neighbour])
+
+# Execute BFS
+start = time.time()
+bfs_path, bfs_nodes = bfs('A', 'F')
+bfs_time = time.time() - start
+
+# Execute DFS
+start = time.time()
+dfs_path, dfs_nodes = dfs('A', 'F')
+dfs_time = time.time() - start
+
+# Results
+print("BFS Path:", bfs_path)
+print("BFS Path Length:", len(bfs_path)-1)
+print("BFS Nodes Explored:", bfs_nodes)
+print("BFS Execution Time:", bfs_time)
+
+print("\nDFS Path:", dfs_path)
+print("DFS Path Length:", len(dfs_path)-1)
+print("DFS Nodes Explored:", dfs_nodes)
+print("DFS Execution Time:", dfs_time)

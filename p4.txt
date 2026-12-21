@@ -1,0 +1,60 @@
+# Rule-Based Expert System
+
+# Initial facts
+facts = {
+    "high_temperature",
+    "headache"
+}
+
+# Rules
+rules = {
+    "fever": {"high_temperature"},
+    "possible_flu": {"fever", "headache"}
+}
+
+# Forward Chaining
+def forward_chaining(facts, rules):
+
+    facts = set(facts)
+    changed = True
+
+    while changed:
+        changed = False
+
+        for conclusion, conditions in rules.items():
+
+            if conditions.issubset(facts):
+                if conclusion not in facts:
+                    facts.add(conclusion)
+                    changed = True
+
+    return facts
+
+
+result = forward_chaining(facts, rules)
+
+print("Forward Chaining Results:")
+print(result)
+
+
+# Backward Chaining
+def backward_chaining(goal, facts, rules):
+
+    if goal in facts:
+        return True
+
+    if goal not in rules:
+        return False
+
+    conditions = rules[goal]
+
+    return all(
+        backward_chaining(condition, facts, rules)
+        for condition in conditions
+    )
+
+
+print("\nBackward Chaining Results:")
+print("Possible Flu:", backward_chaining(
+    "possible_flu", result, rules
+))

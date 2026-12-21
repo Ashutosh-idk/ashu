@@ -1,0 +1,38 @@
+# Intelligent Agent - Smart Home Controller
+
+temperature = 32
+motion = True
+light_level = 20
+
+print("Smart Home Agent Started")
+
+if temperature > 28:
+    print("AC turned ON")
+else:
+    print("AC turned OFF")
+
+if motion == True and light_level < 50:
+    print("Lights turned ON")
+else:
+    print("Lights turned OFF")
+
+# PEAS Representation
+
+print("\nPEAS Representation")
+
+print("Performance: Comfort and Energy Saving")
+print("Environment: Home")
+print("Actuators: AC, Lights and Fans")
+print("Sensors: Temperature and Motion Sensors")
+
+
+
+Smart Home Agent Started
+AC turned ON
+Lights turned ON
+
+PEAS Representation
+Performance: Comfort and Energy Saving
+Environment: Home
+Actuators: AC, Lights and Fans
+Sensors: Temperature and Motion Sensors
